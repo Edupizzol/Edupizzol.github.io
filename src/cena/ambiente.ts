@@ -44,7 +44,7 @@ export function criarCeu() {
     noite: { value: 0 }, tempo: { value: 0 },
   };
   const m = new THREE.ShaderMaterial({
-    uniforms: u, side: THREE.BackSide, depthWrite: false, depthTest: false,
+    uniforms: u, side: THREE.BackSide, depthWrite: false,
     vertexShader: `varying vec3 d;void main(){d=normalize(position);vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}`,
     fragmentShader: /* glsl */ `
 uniform vec3 zenite,horizonte,corSol,dirSol;uniform float noite,tempo;varying vec3 d;${ruido}
@@ -71,7 +71,8 @@ void main(){
   });
   const malha = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 20), m);
   malha.frustumCulled = false;
-  malha.renderOrder = -10;
+  // Por último entre os opacos: só calcula o céu nos pixels que nenhum prédio cobriu.
+  malha.renderOrder = 10;
   return { malha, u };
 }
 

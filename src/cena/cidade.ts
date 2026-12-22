@@ -577,6 +577,9 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.78,.68,.55), (1.-smoothstep(.7,1.
   // Copa em três volumes e tronco com dois galhos, como as árvores tortas do cerrado.
   const folha = (r: number, x: number, y: number, z: number) => plana(new THREE.IcosahedronGeometry(r, 1)).translate(x, y, z);
   const gCopa = junta([folha(0.8, -0.18, 0.05, 0.1), folha(0.6, 0.52, -0.12, 0.28), folha(0.56, 0.12, 0.34, -0.46)]);
+  const longinha = (r: number, x: number, y: number, z: number) => plana(new THREE.IcosahedronGeometry(r * 1.06, 0)).translate(x, y, z);
+  const gLonge = junta([longinha(0.8, -0.18, 0.05, 0.1), longinha(0.6, 0.52, -0.12, 0.28), longinha(0.56, 0.12, 0.34, -0.46)]);
+  const arvores: { copa: THREE.InstancedMesh; tronco: THREE.InstancedMesh; c: THREE.Vector3; r: number }[] = [];
   const gTronco = junta([haste(V(0, -0.5, 0), V(0.05, 0.15, 0.03), 0.17, 6), haste(V(0.05, 0.12, 0.03), V(0.75, 0.62, 0.35), 0.1, 5), haste(V(0.05, 0.12, 0.03), V(-0.45, 0.66, -0.2), 0.11, 5)]);
   const copa = new THREE.InstancedMesh(gCopa, lam({ color: '#ffffff' }), nArv);
   const tronco = new THREE.InstancedMesh(gTronco, lam({ color: '#6e4a3c' }), nArv);
@@ -598,11 +601,11 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.78,.68,.55), (1.-smoothstep(.7,1.
   }
   const blocos = new Map<string, number[]>();
   for (let i = 0; i < q; i++) { copa.getMatrixAt(i, m4); const k = `${floor(m4.elements[14] / 130)} ${m4.elements[12] > 0}`; blocos.set(k, [...(blocos.get(k) ?? []), i]); }
-  blocos.forEach((ids) => { for (const o of [copa, tronco]) {
+  blocos.forEach((ids) => { const par: THREE.InstancedMesh[] = []; for (const o of [copa, tronco]) {
     const p = new THREE.InstancedMesh(o.geometry, o.material, ids.length);
     ids.forEach((i, n) => { o.getMatrixAt(i, m4); p.setMatrixAt(n, m4); if (o === copa) { o.getColorAt(i, cx); p.setColorAt(n, cx); } });
-    p.castShadow = o === copa; p.computeBoundingSphere(); raiz.add(p);
-  } });
+    p.castShadow = o === copa; p.computeBoundingSphere(); raiz.add(p); par.push(p);
+  } arvores.push({ copa: par[0], tronco: par[1], c: par[0].boundingSphere!.center, r: par[0].boundingSphere!.radius }); });
 
   // ── Carros, pessoas e a iluminação da rua ──────────────────────────────
   for (const [x, z] of [[-6, 4], [8, -30], [-9, -58], [5, -84], [-4, -112], [10, 12]]) roda(x, z, 0.06, 3 + floor(rnd() * 2));
@@ -611,6 +614,16 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.78,.68,.55), (1.-smoothstep(.7,1.
   const lamp = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(lampadas, 3)), postes.material);
   raiz.add(lamp);
 
+  // Peças miúdas somem quando a névoa e a distância já as esconderam.
+  const miudezas: { o: THREE.Object3D; caixa: THREE.Box3 }[] = [];
+  raiz.updateMatrixWorld(true);
+  raiz.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !(m as THREE.InstancedMesh).isInstancedMesh && m.material === colorido) miudezas.push({ o, caixa: new THREE.Box3().setFromObject(m) }); });
+  const porDistancia = (cam: THREE.Camera) => {
+    const p = cam.position;
+    for (const { o, caixa } of miudezas) o.visible = caixa.distanceToPoint(p) < 560;
+    for (const a of arvores) { const d = a.c.distanceTo(p) - a.r; a.copa.geometry = d > 170 ? gLonge : gCopa; a.tronco.visible = d < 420; }
+  };
+
   return {
     raiz, vivos, aguas,
     noite(n) {
@@ -618,6 +631,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.78,.68,.55), (1.-smoothstep(.7,1.
       vidro.emissiveIntensity = n * 0.75; matArco.emissiveIntensity = n * 0.55; (postes.material as THREE.PointsMaterial).opacity = n; vida.noite(n);
       for (const a of aguas) a.u.noite.value = n;
     },
-    tempo(t, cam) { vida.tempo(t, cam); for (const a of aguas) a.u.tempo.value = t; },
+    tempo(t, cam) { vida.tempo(t, cam); porDistancia(cam); for (const a of aguas) a.u.tempo.value = t; },
   };
 }
