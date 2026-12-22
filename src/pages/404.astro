@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import Cena from '../components/Cena.astro';
+---
+<Base titulo="Página não encontrada · Eduardo Jesus Dal Pizzol" descricao="Este endereço não existe no site." noindex>
+  <main id="conteudo">
+    <Cena parada="obra" titulo="t404" semente={4} eager>
+      <h1 id="t404" class="titulo">Página não encontrada</h1>
+      <p>Este endereço não existe no site.</p>
+      <p lang="en">Page not found. <a href="/en/">Go to the English version</a></p>
+      <p><a class="botao" href="/">Voltar ao início</a></p>
+    </Cena>
+  </main>
+</Base>

@@ -1,0 +1,47 @@
+---
+// Página de detalhe de um hackathon ou do estágio no MCTI, nos dois idiomas.
+import Detalhe from '../layouts/Detalhe.astro';
+import Especificacao from '../components/Especificacao.astro';
+import type { Linha, Link } from '../data/hackathons';
+import { t as tr, type Lang } from '../i18n';
+interface Props {
+  lang: Lang; slug: string; parada: string; titulo: string; h1: string; resumo: string; etiqueta?: string; selo?: string;
+  ficha: [string, string][]; numeros: Linha[]; oQueFiz: string[]; problema?: string; comoFunciona?: string[];
+  proximos?: string; stack: string[]; links: Link[]; nota?: string; tela?: { alt: string; legenda: string };
+}
+const { lang, slug, parada, titulo, h1, resumo, etiqueta, selo, ficha, numeros, oQueFiz, problema, comoFunciona, proximos, stack, links, nota, tela } = Astro.props;
+const t = tr(lang);
+const video = links.find((l) => /youtu/.test(l.href));
+---
+<Detalhe lang={lang} titulo={titulo} descricao={resumo} slug={slug} parada={parada}>
+  <Fragment slot="cabeca">
+    <div>
+      <h1>{h1}</h1>
+      {selo && <p class="seal">{selo}</p>}
+      <p class="lede">{resumo} {etiqueta && <span class="tag">{etiqueta}</span>}</p>
+      <ul class="links">{links.map((l) => <li><a href={l.href}>{l.texto}</a></li>)}</ul>
+    </div>
+    <dl class="entry-meta">{ficha.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+  </Fragment>
+  {tela && (
+    <figure class="tela">
+      <img src={`/assets/telas/${slug}.webp`} alt={tela.alt} width="1280" height={slug === 'dark-factory' ? 720 : 800} loading="lazy" decoding="async" />
+      <figcaption>{tela.legenda} {video && <a href={video.href}>{t('Assistir ao vídeo', 'Watch the video')}</a>}</figcaption>
+    </figure>
+  )}
+  <div class="detail-body">
+    <section class="detail-block" aria-labelledby="numeros">
+      <h2 id="numeros" class="spec-title">{t('Números e condições', 'Numbers and conditions')}</h2>
+      <Especificacao linhas={numeros} lang={lang} />
+      {nota && <p class="note">{nota}</p>}
+    </section>
+    <section class="detail-block" aria-labelledby="fiz">
+      <h2 id="fiz" class="spec-title">{t('O que fiz', 'What I did')}</h2>
+      <ul class="bullets">{oQueFiz.map((x) => <li>{x}</li>)}</ul>
+      {proximos && <><h2 class="spec-title seguinte">{t('Próximos passos', 'Next steps')} <span class="tag">{t('Em andamento', 'In progress')}</span></h2><p>{proximos}</p></>}
+      {problema && <><h2 class="spec-title seguinte">{t('O problema', 'The problem')}</h2><p>{problema}</p></>}
+      {comoFunciona && <><h2 class="spec-title seguinte">{t('Como funciona', 'How it works')}</h2><ul class="bullets">{comoFunciona.map((x) => <li>{x}</li>)}</ul></>}
+      <ul class="stack" aria-label="Stack"><li class="stack-label">Stack</li>{stack.map((s) => <li>{s}</li>)}</ul>
+    </section>
+  </div>
+</Detalhe>

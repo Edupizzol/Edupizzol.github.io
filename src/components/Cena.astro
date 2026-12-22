@@ -1,0 +1,20 @@
+---
+// Um trecho do voo: a imagem estática é o que aparece sem JS, sem WebGL ou com movimento reduzido.
+interface Props { parada: string; id?: string; titulo?: string; noite?: boolean; larga?: boolean; livre?: boolean; semente?: number; eager?: boolean; as?: 'section' | 'div' | 'article' }
+import Azulejo from './Azulejo.astro';
+import { paradas } from '../data/paradas';
+const { parada, id, titulo, noite, larga, livre, semente, eager, as = 'section' } = Astro.props;
+const Tag = as as 'section';
+const lado = paradas.find((p) => p.id === parada)!.lado;
+---
+<Tag id={id} class:list={['cena', { noite, larga, livre }]} data-parada={parada} data-lado={lado} aria-labelledby={titulo}>
+  <div class="quadro" aria-hidden="true">
+    <img src={`/assets/voo/${parada}.webp`} alt="" width="1600" height="900" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" />
+  </div>
+  {livre ? <slot /> : (
+    <div class="placa" id={`p-${parada}`}>
+      {semente !== undefined && <Azulejo semente={semente} colunas={larga ? 28 : 14} />}
+      <div class="placa-corpo"><slot /></div>
+    </div>
+  )}
+</Tag>

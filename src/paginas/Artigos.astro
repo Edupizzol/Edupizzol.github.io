@@ -1,0 +1,93 @@
+---
+import Detalhe from '../layouts/Detalhe.astro';
+import Especificacao from '../components/Especificacao.astro';
+import type { Linha } from '../data/hackathons';
+import { t as tr, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = tr(lang);
+const papers = 'https://github.com/Edupizzol/Papers';
+const artigos: { nome: string; autores: string; numeros: Linha[]; metodo: string[]; stack: string[]; links: [string, string][] }[] = [
+  {
+    nome: t('Comparação entre ResNet50 e EfficientNet-B0 na classificação de lesões dentárias em radiografias panorâmicas por transfer learning', 'Comparing ResNet50 and EfficientNet-B0 for dental lesion classification in panoramic radiographs with transfer learning'),
+    autores: t('Dal Pizzol e Amaral', 'Dal Pizzol and Amaral'),
+    numeros: t<Linha[]>([
+      ['AUC', '0,856 vs. 0,855', 'equivalente entre os dois modelos'],
+      ['NLL (calibração)', '0,362 vs. 0,417', 'EfficientNet-B0 mais bem calibrada; IC 95% da diferença por bootstrap'],
+      ['Parâmetros da EfficientNet-B0', '~6× menos', 'em relação à ResNet50'],
+      ['Dentes classificados', '2.996', 'conjunto público DENTEX, divisão por radiografia, 3 sementes'],
+    ], [
+      ['AUC', '0.856 vs. 0.855', 'equivalent between the two models'],
+      ['NLL (calibration)', '0.362 vs. 0.417', 'EfficientNet-B0 better calibrated; bootstrap 95% CI of the difference'],
+      ['EfficientNet-B0 parameters', '~6× fewer', 'compared with ResNet50'],
+      ['Teeth classified', '2,996', 'public DENTEX dataset, split by radiograph, 3 seeds'],
+    ]),
+    metodo: t([
+      'Classificação multirrótulo (cárie, cárie profunda e lesão periapical) em 2.996 dentes do conjunto público DENTEX, com divisão por radiografia para evitar vazamento de dados e 3 sementes.',
+      'AUC equivalente (0,856 vs. 0,855), mas a EfficientNet-B0, com ~6× menos parâmetros, foi mais bem calibrada (NLL 0,362 vs. 0,417; IC 95% da diferença por bootstrap).',
+    ], [
+      'Multi-label classification (caries, deep caries and periapical lesion) on 2,996 teeth from the public DENTEX dataset, split by radiograph to avoid data leakage, with 3 seeds.',
+      'Equivalent AUC (0.856 vs. 0.855), but EfficientNet-B0, with ~6× fewer parameters, was better calibrated (NLL 0.362 vs. 0.417; bootstrap 95% CI of the difference).',
+    ]),
+    stack: ['PyTorch', 'torchvision', 'CLAHE', t('bootstrap pareado', 'paired bootstrap')],
+    links: [[t('Artigo (PDF)', 'Paper (PDF, in Portuguese)'), `${papers}/blob/main/2026-lesoes-dentarias-resnet-efficientnet.pdf`], [t('Código (odonto-cnn)', 'Code (odonto-cnn)'), 'https://github.com/Edupizzol/odonto-cnn']],
+  },
+  {
+    nome: t('Detecção de tumores cerebrais em imagens de ressonância magnética por transfer learning com validação cruzada por grupos', 'Brain tumor detection in MRI images with transfer learning and grouped cross-validation'),
+    autores: t('Amaral e Dal Pizzol', 'Amaral and Dal Pizzol'),
+    numeros: t<Linha[]>([
+      ['AUC em validação cruzada', '0,92', 'ResNet-18 pré-treinada, validação cruzada estratificada por grupos (5 folds × 3 sementes)'],
+      ['AUC no teste', '0,99 vs. 0,73', 'ResNet-18 pré-treinada vs. CNN treinada do zero; teste com só 34 imagens'],
+      ['Cópias idênticas removidas', '25', 'antes do agrupamento de quase-duplicatas por hash perceptual'],
+    ], [
+      ['Cross-validation AUC', '0.92', 'pretrained ResNet-18, stratified grouped cross-validation (5 folds × 3 seeds)'],
+      ['Test AUC', '0.99 vs. 0.73', 'pretrained ResNet-18 vs. CNN trained from scratch; test set of only 34 images'],
+      ['Identical copies removed', '25', 'before grouping near-duplicates by perceptual hash'],
+    ]),
+    metodo: t([
+      'Remoção de 25 cópias idênticas, agrupamento de quase-duplicatas por hash perceptual e validação cruzada estratificada por grupos (5 folds × 3 sementes).',
+      'A ResNet-18 pré-treinada atingiu AUC de 0,92 em validação cruzada. No teste, teve AUC de 0,99 contra 0,73 da CNN treinada do zero (teste com só 34 imagens).',
+    ], [
+      'Removed 25 identical copies, grouped near-duplicates by perceptual hash and ran stratified grouped cross-validation (5 folds × 3 seeds).',
+      'The pretrained ResNet-18 reached an AUC of 0.92 in cross-validation. On the test set it scored 0.99 versus 0.73 for the CNN trained from scratch (only 34 test images).',
+    ]),
+    stack: ['PyTorch', 'torchvision', 'OpenCV', 'dHash'],
+    links: [[t('Artigo (PDF)', 'Paper (PDF, in Portuguese)'), `${papers}/blob/main/2026-tumor-cerebral-rm-validacao-por-grupos.pdf`]],
+  },
+];
+---
+<Detalhe lang={lang} slug="artigos" parada="pesquisa" titulo={t('Pesquisa e artigos · Eduardo Jesus Dal Pizzol', 'Research and papers · Eduardo Jesus Dal Pizzol')}
+  descricao={t('Dois artigos em formato IEEE de deep learning com PyTorch: lesões dentárias em radiografias panorâmicas e tumores cerebrais em ressonância magnética.', 'Two IEEE-format deep learning papers with PyTorch: dental lesions in panoramic radiographs and brain tumors in MRI.')}>
+  <Fragment slot="cabeca">
+    <div>
+      <h1>{t('Pesquisa e artigos', 'Research and papers')}</h1>
+      <p class="lede">{t('Dois artigos em formato IEEE da disciplina Inteligência Artificial II (UnB, 2026), em coautoria com Matheus Lemes Amaral. Artigos científicos na área de machine learning.', 'Two IEEE-format machine learning papers from the Artificial Intelligence II course (UnB, 2026), co-authored with Matheus Lemes Amaral.')}</p>
+    </div>
+    <dl class="entry-meta">
+      <div><dt>{t('Disciplina', 'Course')}</dt><dd>{t('Inteligência Artificial II (UnB, 2026)', 'Artificial Intelligence II (UnB, 2026)')}</dd></div>
+      <div><dt>{t('Formato', 'Format')}</dt><dd>IEEE</dd></div>
+      <div><dt>{t('Coautoria', 'Co-author')}</dt><dd>Matheus Lemes Amaral</dd></div>
+    </dl>
+  </Fragment>
+  {artigos.map((a) => (
+    <article class="paper">
+      <h2>{a.nome}</h2>
+      <p class="authors">{a.autores}</p>
+      <div class="paper-grid">
+        <div><h3 class="spec-title">{t('Números e condições', 'Numbers and conditions')}</h3><Especificacao linhas={a.numeros} lang={lang} /></div>
+        <div>
+          <h3 class="spec-title">{t('Método e resultado', 'Method and result')}</h3>
+          <ul class="bullets">{a.metodo.map((x) => <li>{x}</li>)}</ul>
+          <ul class="stack" aria-label="Stack"><li class="stack-label">Stack</li>{a.stack.map((s) => <li>{s}</li>)}</ul>
+          <ul class="links">{a.links.map(([x, href]) => <li><a href={href}>{x}</a></li>)}</ul>
+        </div>
+      </div>
+    </article>
+  ))}
+  <article class="paper">
+    <h2>{t('LoRA e TF-IDF em reviews de e-commerce em português', 'LoRA and TF-IDF on Portuguese e-commerce reviews')} <span class="tag">{t('Em andamento', 'In progress')}</span></h2>
+    <p class="authors">{t('Estudo próprio, ainda sem resultados', 'Independent study, no results yet')}</p>
+    <p>{t('Vai comparar fine-tuning com LoRA e TF-IDF. Por enquanto está pronta a preparação dos dados: extração e limpeza, com pandas, dos comentários do conjunto público de e-commerce da Olist.', 'It will compare LoRA fine-tuning with TF-IDF. So far the data preparation is done: extracting and cleaning, with pandas, the comments in the public Olist e-commerce dataset.')}</p>
+  </article>
+  <p class="note">{t('Todos os artigos:', 'All papers:')} <a href={papers}>github.com/Edupizzol/Papers</a></p>
+</Detalhe>

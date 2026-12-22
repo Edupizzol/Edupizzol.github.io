@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Static HTML, CSS and vanilla JavaScript, no framework, no build step, no npm. Deployed as-is on GitHub Pages (Edupizzol/Edupizzol.github.io). At most one web font family, always with a system fallback.
+Astro (static output), Three.js, GSAP and Lenis. Built and deployed to GitHub Pages by GitHub Actions (Edupizzol/Edupizzol.github.io). At most one web font family, always with a system fallback.
 
 ## Users
 
@@ -24,8 +24,8 @@ Builds AI systems end to end and states their limits: every result carries its c
 
 ## Capabilities and Constraints
 
-- Portuguese only (pt-BR).
-- index.html with short cards + one detail page per main project in projetos/ (mcti, pmi-krilltech, civicwater-sentinel, artigos).
+- Portuguese (pt-BR) at `/` and English at `/en/`; both are updated together.
+- index.html with short cards + one detail page per main project in projetos/ (mcti, artigos and one per hackathon, from src/data/hackathons.ts).
 - Codeforces appears only as a profile link; the rating is not shown (owner's decision, nov/2026).
 - Content is fixed by the owner: no invented metrics, results, technologies or dates; caveats must stay.
 - MCTI work is internal: no screenshots, company names, CPFs or values beyond the approved text. Code is not public.
@@ -33,7 +33,7 @@ Builds AI systems end to end and states their limits: every result carries its c
 
 ## Brand Commitments
 
-None carried over: the previous look (graphite, amber, Space Grotesk + Newsreader) is explicitly retired. Owner rejects: template/startup look, fake terminal/hacker styling, heavy animation, dense cards.
+None carried over: the previous look (graphite, amber, Space Grotesk + Newsreader) is explicitly retired. Owner rejects: template/startup look, fake terminal/hacker styling, dense cards. Heavy animation was rejected until dec/2026, when the owner asked for an ambitious animated site (see DESIGN.md).
 
 ## Evidence on Hand
 
@@ -46,8 +46,8 @@ None carried over: the previous look (graphite, amber, Space Grotesk + Newsreade
 1. Evidence first: the AI/ML proof is findable in one scroll.
 2. Every number is sourced and keeps its caveat.
 3. Scannable over exhaustive: cards stay short; detail lives on project pages.
-4. Sober and technical; craft shows in precision, not decoration.
+4. Ambitious 3D scene, plain content: every animation stands for something the project does.
 
 ## Accessibility & Inclusion
 
-WCAG AA contrast in both light and dark themes (follows prefers-color-scheme). Keyboard navigable. Respects prefers-reduced-motion. Works 360–1920 px without horizontal scroll.
+WCAG AA contrast on every text plate (single theme; plates turn dark as the flight reaches night). Keyboard navigable. Respects prefers-reduced-motion. Works 360–1920 px without horizontal scroll.
