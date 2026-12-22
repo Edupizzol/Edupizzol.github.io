@@ -89,21 +89,29 @@ export function criarAgua(geo: THREE.BufferGeometry, fontes: THREE.Vector2[] = [
 uniform vec3 zenite,horizonte,corSol,dirSol;uniform float tempo,foco,nevoa,noite;uniform vec2 fontes[6];varying vec3 w;${ruido}
 void main(){
   vec3 v=normalize(cameraPosition-w);float dist=length(cameraPosition-w);
-  vec2 p=w.xz*.35;float e=.35;
-  float a=vn(p+tempo*.35),b=vn(p*2.1-tempo*.3);
-  vec3 n=normalize(vec3((a-.5)*.16+(b-.5)*.08,1.,(vn(p.yx+tempo*.3)-.5)*.16));
+  // Ondas em seis direções. Cada uma some quando fica menor que um pixel, então a água não chuvisca ao longe.
+  vec2 g=vec2(0.);
+  vec2 q=w.xz+vec2(vn(w.xz*.07),vn(w.zx*.07+3.))*5.;
+  for(int i=0;i<6;i++){
+    float k=float(i),an=k*1.9+.4,f=.42*pow(1.62,k);vec2 dir=vec2(cos(an),sin(an));
+    float fase=dot(q,dir)*f+tempo*(.55+.33*k);
+    g+=dir*cos(fase)*.034*(1.-smoothstep(.6,2.2,fwidth(fase)));
+  }
+  vec3 n=normalize(vec3(-g.x,1.,-g.y));
   float aneis=0.;
   for(int i=0;i<6;i++){float r=length(w.xz-fontes[i]);float f=fract(tempo*.22+float(i)*.17);float raio=f*15.;
     aneis+=smoothstep(.55,0.,abs(r-raio))*(1.-f)+smoothstep(.7,.3,r);}
-  float fr=pow(1.-max(dot(v,n),0.),3.);
-  vec3 fundo=mix(zenite*.55,vec3(.02,.12,.32),.45);
-  vec3 c=mix(fundo,mix(zenite,horizonte,.6),clamp(fr*1.1,0.,1.));
-  float br=pow(max(dot(reflect(-v,n),dirSol),0.),180.);
-  c+=corSol*br*1.2;
+  float fr=.03+.97*pow(1.-max(dot(v,n),0.),5.);
+  vec3 r=reflect(-v,n);
+  vec3 ceu=mix(horizonte,zenite,1.-exp(-max(r.y,0.)*3.6));
+  vec3 fundo=mix(vec3(.006,.045,.085),zenite*.16,.45)*(1.-.45*noite);
+  vec3 c=mix(fundo,ceu*.55,min(fr,.5));
+  float br=pow(max(dot(r,dirSol),0.),420.);
+  c+=corSol*br*mix(.9,.35,noite);
   c=mix(c,vec3(1.,.79,.2),clamp(aneis*foco,0.,1.)*.95);
   float fg=1.-exp(-nevoa*nevoa*dist*dist);
-  c=mix(c,horizonte,fg);
-  gl_FragColor=vec4(c,mix(.72,1.,fg));
+  c=mix(c,mix(fundo,horizonte,.42),fg*.85);
+  gl_FragColor=vec4(c,mix(.84,1.,fg));
   #include <colorspace_fragment>
 }`,
   });

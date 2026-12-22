@@ -141,7 +141,7 @@ export class Voo {
     (this.cena.fog as THREE.FogExp2).color.copy(luz.horizonte);
     this.sol.color.copy(luz.sol); this.sol.intensity = luz.forca;
     this.hemi.color.copy(luz.ceu); this.hemi.groundColor.copy(luz.chao); this.hemi.intensity = luz.amb;
-    this.cidade.noite(luz.noite); this.cidade.tempo(this.t);
+    this.cidade.noite(luz.noite); this.cidade.tempo(this.t, this.cam);
     for (const ag of this.cidade.aguas) ag.u.nevoa.value = NEVOA;
 
     T.forEach((t, j) => {
