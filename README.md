@@ -22,6 +22,8 @@ npm run test:e2e   # Playwright + axe (precisa do build e de um Chromium em /usr
 | Paradas da câmera e hora do dia | `src/data/paradas.ts` |
 | Monumentos e suas animações | `src/cena/cidade.ts` |
 | Céu, luz e água | `src/cena/ambiente.ts` |
+| Carros, ônibus e pessoas | `src/cena/vida.ts` |
+| Peças usadas nos modelos (caixas, tubos, ruas, letreiros) | `src/cena/pecas.ts` |
 
 Mudou a cena? Com o build servido em `127.0.0.1:4321` (`npm run preview`), rode `npm run posters` e `npm run identidade` para refazer as imagens estáticas, o OG e os ícones.
 
