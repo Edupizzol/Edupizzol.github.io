@@ -16,7 +16,7 @@ export class Voo {
   posicao = 0;
   quadros = { fps: 60, dpr: 1 };
   private r: THREE.WebGLRenderer;
-  private cam = new THREE.PerspectiveCamera(40, 1, 0.5, 1400);
+  private cam = new THREE.PerspectiveCamera(40, 1, 0.5, 1150);
   private cena = new THREE.Scene();
   private sol = new THREE.DirectionalLight('#fff', 1);
   private hemi = new THREE.HemisphereLight('#fff', '#888', 1);
@@ -26,7 +26,8 @@ export class Voo {
   private rolagem = 0; private alvo = 0;
   private solUlt = new THREE.Vector3(); private focoUlt = new THREE.Vector3(1e9, 0, 0);
   private id = 0; private antes = 0; private t = 0; private rol = 0; private xUlt = 0;
-  private soma = 0; private n = 0; private lentas = 0; private espera = 0;
+  private soma = 0; private n = 0; private lentas = 0; private espera = 0; private fpsAntes = 0; private fixo = false;
+  private tela: number[] = []; private telaUlt = 0; private passo = 1; private vez = 0; private meta = 60; private quadro = 0;
   private a = { p: new THREE.Vector3(), o: new THREE.Vector3(), sx: 0, sy: 0 };
   private b = { p: new THREE.Vector3(), o: new THREE.Vector3(), sx: 0, sy: 0 };
   private salto = { t: 1, dur: 1, p: new THREE.Vector3(), o: new THREE.Vector3(), sx: 0, sy: 0, hora: 0 };
@@ -77,6 +78,8 @@ export class Voo {
     this.w = document.documentElement.clientWidth;
     // Usa a altura grande no celular para o quadro não pular com a barra do navegador.
     this.h = Math.max(innerHeight, this.canvas.clientHeight || 0);
+    // Teto de pixels: tela grande e densa não paga por nitidez que ninguém nota em movimento.
+    this.dpr = Math.min(this.dpr, Math.max(1, Math.sqrt(2.7e6 / (this.w * this.h))));
     this.r.setPixelRatio(this.dpr);
     this.r.setSize(this.w, this.h, false);
     this.cam.aspect = this.w / this.h;
@@ -154,7 +157,10 @@ export class Voo {
 
     this.sol.target.position.copy(a.o).setY(0);
     this.sol.position.copy(this.sol.target.position).addScaledVector(luz.direcao, 230);
-    if (this.r.shadowMap.enabled && (a.o.distanceTo(this.focoUlt) > 6 || luz.direcao.distanceTo(this.solUlt) > 0.012 || ['obra', 'humanobill'].includes(at.id))) {
+    // A sombra é fixa no mundo e cobre 110 unidades: só precisa ser refeita quando o foco ou o sol andam.
+    // Na obra e no HumanoBill as peças se mexem, então ela segue a 15 quadros por segundo.
+    this.quadro++;
+    if (this.r.shadowMap.enabled && (a.o.distanceTo(this.focoUlt) > 20 || luz.direcao.distanceTo(this.solUlt) > 0.02 || (this.quadro % 4 === 0 && ['obra', 'humanobill'].includes(at.id)))) {
       this.focoUlt.copy(a.o); this.solUlt.copy(luz.direcao); this.r.shadowMap.needsUpdate = true;
     }
   }
@@ -162,8 +168,23 @@ export class Voo {
   /** Um único quadro, com tempo e posição escolhidos (usado nas imagens estáticas). */
   foto(y: number, t = 6.3) { this.irPara(y, true); this.t = t; this.focoUlt.setX(1e9); this.rol = 0; for (let i = 0; i < 40; i++) this.atualizar(0.016); this.rol = 0; this.atualizar(1e9); this.r.render(this.cena, this.cam); }
 
+  /**
+   * Em tela de 120 Hz ou mais, desenha uma vez a cada 2 ou 3 atualizações. Um ritmo constante de 60 a 80 quadros
+   * parece mais fluido do que alternar entre 144 e 72 quando um trecho pesado estoura o tempo.
+   */
+  private ritmo(agora: number) {
+    const d = agora - this.telaUlt; this.telaUlt = agora;
+    if (d > 0 && d < 100) this.tela.push(d);
+    if (this.tela.length < 60) return;
+    const ms = this.tela.sort((a, b) => a - b)[6]; this.tela = [];
+    this.passo = Math.max(1, Math.round(13.9 / ms)); this.meta = Math.min(60, 1000 / (ms * this.passo));
+  }
+
   private laco = (agora: number) => {
     this.id = requestAnimationFrame(this.laco);
+    this.ritmo(agora);
+    if (++this.vez < this.passo) return;
+    this.vez = 0;
     const bruto = (agora - this.antes) / 1000; this.antes = agora;
     const dt = Math.min(0.05, bruto); this.t += dt;
     this.atualizar(dt);
@@ -171,15 +192,18 @@ export class Voo {
     // Os primeiros instantes incluem o carregamento da página e não contam.
     if (this.espera < 2.5) { this.espera += dt; return; }
     if (bruto < 0.5) { this.soma += bruto; this.n++; }
-    if (this.n >= 45) {
-      const fps = this.n / this.soma; this.quadros = { fps, dpr: this.dpr }; this.n = this.soma = 0;
-      // Máquina lenta: baixa a resolução e, se não bastar, desliga as sombras.
-      this.lentas = fps < 40 ? this.lentas + 1 : 0;
-      if (this.lentas < 2) return;
-      this.lentas = 0;
-      if (this.dpr > 0.75) { this.dpr = Math.max(0.75, this.dpr - 0.25); this.medir(); }
-      else if (this.r.shadowMap.enabled) { this.r.shadowMap.enabled = false; this.sol.castShadow = false; this.cena.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) m.needsUpdate = true; }); }
-    }
+    if (this.n < 30) return;
+    const fps = this.n / this.soma; this.quadros = { fps, dpr: this.dpr }; this.n = this.soma = 0;
+    if (this.fixo) return;
+    // Caiu mais de 10% abaixo da meta: baixa a resolução aos poucos e, se não bastar, desliga as sombras.
+    this.lentas = fps < this.meta * 0.9 ? this.lentas + 1 : 0;
+    if (this.lentas < 2) return;
+    this.lentas = 0;
+    // Se baixar não ajudou, o limite é a tela ou a bateria (30 Hz, por exemplo): não vale perder mais nitidez.
+    if (this.fpsAntes && fps < this.fpsAntes * 1.03 && fps > 28) { this.fixo = true; return; }
+    this.fpsAntes = fps;
+    if (this.dpr > 0.75) { this.dpr = Math.max(0.75, this.dpr - 0.15); this.medir(); }
+    else if (this.r.shadowMap.enabled) { this.r.shadowMap.enabled = false; this.sol.castShadow = false; this.cena.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) m.needsUpdate = true; }); }
   };
   ligar() { if (this.id) return; this.antes = performance.now(); this.id = requestAnimationFrame(this.laco); }
   parar() { cancelAnimationFrame(this.id); this.id = 0; }
