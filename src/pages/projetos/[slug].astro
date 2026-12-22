@@ -1,0 +1,6 @@
+---
+import Projeto from '../../paginas/Projeto.astro';
+import { slugs } from '../../data/projetos';
+export const getStaticPaths = () => slugs.map((s) => ({ params: { slug: s }, props: { s } }));
+---
+<Projeto lang="pt" slug={Astro.props.s} />

@@ -1,0 +1,15 @@
+---
+import type { Linha } from '../data/hackathons';
+import { t as tr, type Lang } from '../i18n';
+interface Props { linhas: Linha[]; lang: Lang }
+const { linhas, lang } = Astro.props;
+const colunas = tr(lang)(['Parâmetro', 'Valor', 'Condição'], ['Parameter', 'Value', 'Condition']);
+---
+<table class="spec" role="table">
+  <thead role="rowgroup"><tr role="row">{colunas.map((c) => <th scope="col" role="columnheader">{c}</th>)}</tr></thead>
+  <tbody role="rowgroup">
+    {linhas.map(([p, v, c]) => (
+      <tr role="row"><th scope="row" role="rowheader">{p}</th><td role="cell" class="val">{v}</td><td role="cell" class="cond">{c}</td></tr>
+    ))}
+  </tbody>
+</table>

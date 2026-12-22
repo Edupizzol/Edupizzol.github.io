@@ -1,0 +1,33 @@
+---
+import Base from './Base.astro';
+import { hackathons } from '../data/hackathons';
+import { t as tr, url, type Lang } from '../i18n';
+interface Props { lang: Lang; titulo: string; descricao: string; slug: string; parada: string }
+const { lang, titulo, descricao, slug, parada } = Astro.props;
+const t = tr(lang);
+const outros = [
+  { slug: 'mcti', area: t('Estágio', 'Internship'), nome: t('Ministério da Ciência, Tecnologia e Inovação (MCTI)', 'Ministry of Science, Technology and Innovation (MCTI)') },
+  ...hackathons(lang).map((h) => ({ slug: h.slug, area: h.evento, nome: h.projeto })),
+  { slug: 'artigos', area: t('Pesquisa', 'Research'), nome: t('Artigos científicos na área de machine learning', 'Machine learning papers') },
+];
+const i = outros.findIndex((o) => o.slug === slug);
+const proximo = outros[(i + 1) % outros.length];
+---
+<Base lang={lang} slug={slug} titulo={titulo} descricao={descricao}>
+  <main id="conteudo" class="detalhe">
+    <div class="abertura" data-parada={parada} data-lado="1" data-unica>
+      <div class="quadro" aria-hidden="true"><img src={`/assets/voo/${parada}.webp`} alt="" width="1600" height="900" fetchpriority="high" /></div>
+    </div>
+    <div class="folha">
+      <a class="voltar" href={url(lang)}>{t('Voltar ao início', 'Back to home')}</a>
+      <div class="cabeca"><slot name="cabeca" /></div>
+      <slot />
+      <nav class="mais" aria-labelledby="outros-titulo">
+        <h2 id="outros-titulo">{t('Outros projetos', 'Other projects')}</h2>
+        <ul>{outros.filter((o) => o.slug !== slug).map((o) => <li><a href={url(lang, o.slug)}><span>{o.area}</span>{o.nome}</a></li>)}</ul>
+        <a class="botao" href={url(lang, proximo.slug)}>{t('Próximo projeto', 'Next project')}<span class="so-leitor">: {proximo.nome}</span></a>
+      </nav>
+      <a class="voltar" href={url(lang)}>{t('Voltar ao início', 'Back to home')}</a>
+    </div>
+  </main>
+</Base>

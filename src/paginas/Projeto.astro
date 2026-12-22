@@ -1,0 +1,16 @@
+---
+import Ficha from './Ficha.astro';
+import Artigos from './Artigos.astro';
+import { hackathons } from '../data/hackathons';
+import { mcti } from '../data/mcti';
+import { t as tr, type Lang } from '../i18n';
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const t = tr(lang), eu = 'Eduardo Jesus Dal Pizzol';
+const m = mcti[lang];
+const h = hackathons(lang).find((x) => x.slug === slug);
+const ficha = h && [[t('Data', 'Date'), h.data], [t('Time', 'Team'), h.time], [t('Papel', 'Role'), h.papel], [t('Situação', 'Status'), h.situacao], ...(h.detalhe.ficha ?? [])].filter((l): l is [string, string] => !!l[1]);
+---
+{slug === 'artigos' && <Artigos lang={lang} />}
+{slug === 'mcti' && <Ficha lang={lang} slug={slug} parada="ministerio" {...m} titulo={`${m.titulo} · ${eu}`} h1={m.nome} stack={['Python', 'NLP', 'Ollama (qwen3:14b)', 'SQLite', 'PyMuPDF', 'OCR']} links={[]} />}
+{h && <Ficha lang={lang} slug={slug} parada={h.parada} titulo={`${h.projeto} · ${h.evento} · ${eu}`} h1={`${h.evento}: ${h.projeto}`} resumo={h.resumo} etiqueta={h.etiqueta} selo={h.selo} stack={h.stack} links={h.links} tela={h.tela} {...h.detalhe} ficha={ficha!} />}

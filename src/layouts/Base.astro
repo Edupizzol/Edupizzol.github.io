@@ -1,0 +1,66 @@
+---
+import '../styles/global.css';
+import Marca from '../components/Marca.astro';
+import { t as tr, url as pagina, type Lang } from '../i18n';
+interface Props { lang?: Lang; slug?: string; titulo: string; descricao: string; noindex?: boolean; inicio?: boolean }
+const { lang = 'pt', slug, titulo, descricao, noindex, inicio } = Astro.props;
+const t = tr(lang);
+const abs = (l: Lang) => new URL(pagina(l, slug), Astro.site).href;
+const url = abs(lang);
+const outra: Lang = lang === 'pt' ? 'en' : 'pt';
+const og = new URL('/assets/img/og.png', Astro.site).href;
+const r = inicio ? '' : pagina(lang);
+const secoes = [
+  ['destaques', t('Destaques', 'Highlights')], ['experiencia', t('Estágios', 'Internships')], ['competicoes', 'Hackathons'], ['pesquisa', t('Pesquisa', 'Research')],
+  ['engenharia', t('Engenharia', 'Engineering')], ['programacao', t('Programação', 'Programming')], ['contato', t('Contato', 'Contact')],
+];
+const pessoa = {
+  '@context': 'https://schema.org', '@type': 'Person', name: 'Eduardo Jesus Dal Pizzol', url: 'https://edupizzol.github.io/',
+  sameAs: ['https://github.com/Edupizzol', 'https://www.linkedin.com/in/eduardo-jesus-dal-pizzol-343785380/', 'https://codeforces.com/profile/EduPizzol'],
+};
+---
+<!doctype html>
+<html lang={t('pt-BR', 'en')}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{titulo}</title>
+  <meta name="description" content={descricao} />
+  <meta name="author" content="Eduardo Jesus Dal Pizzol" />
+  {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+  {!noindex && <><link rel="alternate" hreflang="pt-BR" href={abs('pt')} /><link rel="alternate" hreflang="en" href={abs('en')} /><link rel="alternate" hreflang="x-default" href={abs('pt')} /></>}
+  <meta name="theme-color" content="#0b1c52" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content={t('pt_BR', 'en_US')} />
+  <meta property="og:site_name" content="Eduardo Jesus Dal Pizzol" />
+  <meta property="og:title" content={titulo} />
+  <meta property="og:description" content={descricao} />
+  <meta property="og:url" content={url} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={t('Esplanada dos Ministérios em 3D ao amanhecer, com o nome Eduardo Jesus Dal Pizzol', 'Brasília\'s Ministries Esplanade in 3D at dawn, with the name Eduardo Jesus Dal Pizzol')} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
+  <link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+  {inicio && <script type="application/ld+json" set:html={JSON.stringify(pessoa)} />}
+</head>
+<body class:list={{ inicio }}>
+  <a class="pular" href="#conteudo">{t('Pular para o conteúdo', 'Skip to content')}</a>
+  <header class="topo">
+    <a class="nome" href={inicio ? '#topo' : pagina(lang)} aria-label={t('Eduardo Dal Pizzol, início', 'Eduardo Dal Pizzol, home')}><Marca /><span>Eduardo Dal Pizzol</span></a>
+    <nav class="menu" aria-label={t('Seções', 'Sections')}>
+      <ul>{secoes.map(([id, nome]) => <li><a href={`${r}#${id}`}>{nome}</a></li>)}</ul>
+    </nav>
+    <a class="idioma" href={pagina(outra, slug)} hreflang={t('en', 'pt-BR')} lang={t('en', 'pt-BR')}>{t('EN', 'PT')}<span class="so-leitor">{t(': English version', ': versão em português')}</span></a>
+    <details class="menu-movel">
+      <summary>{t('Seções', 'Sections')}</summary>
+      <ul>{secoes.map(([id, nome]) => <li><a href={`${r}#${id}`}>{nome}</a></li>)}</ul>
+    </details>
+  </header>
+  <slot />
+  <script>import '../scripts/app';</script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+---
+import Base from '../layouts/Base.astro';
+import Cena from '../components/Cena.astro';
+import { hackathons as todos } from '../data/hackathons';
+import { mcti } from '../data/mcti';
+import { t as tr, url, curriculo, type Lang } from '../i18n';
+import { paradas } from '../data/paradas';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = tr(lang);
+const hackathons = todos(lang);
+
+const rotulos: Record<string, string> = {
+  eixo: t('Início', 'Home'), esplanada: t('Destaques', 'Highlights'), estagios: t('Estágios', 'Internships'), ministerio: 'MCTI', obra: t('Instituto Eldorado', 'Eldorado Institute'), mirante: 'Hackathons',
+  pesquisa: t('Pesquisa', 'Research'), engenharia: t('Engenharia de software', 'Software engineering'), programacao: t('Programação competitiva', 'Competitive programming'), contato: t('Contato', 'Contact'),
+  ...Object.fromEntries(hackathons.map((h) => [h.parada, h.projeto])),
+  pmi: t('Hackathon PMI-DF', 'PMI-DF Hackathon'),
+};
+const engenharia = t([
+  { nome: 'Parnas (CrediFab): gestão financeira para microempresas', org: '2026.1 · líder de projeto e full-stack',
+    texto: 'Liderei 12 pessoas na entrega de 22 histórias de usuário em 8 sprints (Scrum e XP). A arquitetura é um monorepo com Flask, SQLAlchemy, PostgreSQL e JWT no backend, React, Vite e Recharts no frontend e um banco com 12 entidades normalizadas. Code review era obrigatório, com Conventional Commits e CI/CD no GitHub Actions.',
+    link: ['Aplicação no ar', 'https://2026-1-t01-parnas.vercel.app'] },
+  { nome: 'Juiz Online de Férias: avaliação automática de código', org: '2025–2026 · em dupla com Gabriel Segatto · idealizador e desenvolvedor backend',
+    texto: 'Juiz online no ar que executa submissões em C, C++ e Python com timeout e Dockerfiles por linguagem. Tem correção automática, contests, ranking e painel administrativo, com backend em Flask e SQLAlchemy organizado em camadas.',
+    link: ['Juiz no ar', 'https://juiz.gabrielssegatto.com.br'] },
+  { nome: 'Análise de utilidade em reviews de e-commerce com grafos de coocorrência', org: 'Estruturas de Dados e Algoritmos II, 2026 · equipe de 5',
+    texto: 'Reviews do dataset B2W (Americanas, Submarino e Shoptime) modelados como grafos de coocorrência de palavras num pipeline Python. As redes de alta e baixa utilidade são comparadas por centralidades (grau, betweenness, eigenvector, PageRank) e comunidades por Louvain.',
+    link: ['Repositório no GitHub', 'https://github.com/Edupizzol/Trabalho_EDA2_2026'] },
+  { nome: 'Sistema de entregas com algoritmos de otimização', org: 'Projeto e Análise de Algoritmos, 2026 · em dupla',
+    texto: 'Sistema de entregas para lojas e restaurantes: Dijkstra implementado do zero para o menor caminho sobre mapas reais do OpenStreetMap (OSMnx), Interval Partitioning para o número mínimo de motos e algoritmo do caminhoneiro para paradas de abastecimento. Minha parte: Dijkstra e integração com o mapa.',
+    link: ['Repositório no GitHub', 'https://github.com/projeto-de-algoritmos-2026/G05_Greedy_PA-26.2'] },
+  { nome: 'Motor de busca em Java, sem Lucene', org: 'Projeto pessoal, 2026 · em desenvolvimento',
+    texto: 'Crawler em largura sobre a Wikipédia em português, com limite de páginas, de profundidade e de ritmo das requisições. O índice invertido foi escrito do zero e gravado em MySQL com Spring Data JPA, e um endpoint REST devolve as páginas em que a palavra aparece, com a frequência. O próximo passo é o ranking dos resultados.',
+    link: ['Repositório no GitHub', 'https://github.com/Edupizzol/Search_Engine'] },
+], [
+  { nome: 'Parnas (CrediFab): financial management for micro-businesses', org: '2026.1 · project lead and full-stack',
+    texto: 'Led 12 people in delivering 22 user stories over 8 sprints (Scrum and XP). The architecture is a monorepo with Flask, SQLAlchemy, PostgreSQL and JWT on the backend, React, Vite and Recharts on the frontend and a database with 12 normalized entities. Code review was mandatory, with Conventional Commits and CI/CD on GitHub Actions.',
+    link: ['Live app', 'https://2026-1-t01-parnas.vercel.app'] },
+  { nome: 'Juiz Online de Férias: automatic code judging', org: '2025–2026 · with Gabriel Segatto · creator and backend developer',
+    texto: 'Live online judge that runs C, C++ and Python submissions with a timeout and one Dockerfile per language. It has automatic grading, contests, a leaderboard and an admin panel, with a layered Flask and SQLAlchemy backend.',
+    link: ['Live judge', 'https://juiz.gabrielssegatto.com.br'] },
+  { nome: 'Usefulness of e-commerce reviews with co-occurrence graphs', org: 'Data Structures and Algorithms II, 2026 · team of 5',
+    texto: 'Reviews from the B2W dataset (Americanas, Submarino and Shoptime) modeled as word co-occurrence graphs in a Python pipeline. High and low usefulness networks are compared by centrality (degree, betweenness, eigenvector, PageRank) and Louvain communities.',
+    link: ['GitHub repository', 'https://github.com/Edupizzol/Trabalho_EDA2_2026'] },
+  { nome: 'Delivery system with optimization algorithms', org: 'Algorithm Design and Analysis, 2026 · in pairs',
+    texto: 'Delivery system for shops and restaurants: Dijkstra written from scratch for the shortest path on real OpenStreetMap maps (OSMnx), Interval Partitioning for the minimum number of motorcycles and the truck driver\'s algorithm for refueling stops. My part: Dijkstra and the map integration.',
+    link: ['GitHub repository', 'https://github.com/projeto-de-algoritmos-2026/G05_Greedy_PA-26.2'] },
+  { nome: 'Search engine in Java, without Lucene', org: 'Personal project, 2026 · in development',
+    texto: 'Breadth-first crawler over the Portuguese Wikipedia, with limits on pages, depth and request rate. The inverted index was written from scratch and stored in MySQL with Spring Data JPA, and a REST endpoint returns the pages where a word appears, with its frequency. The next step is ranking the results.',
+    link: ['GitHub repository', 'https://github.com/Edupizzol/Search_Engine'] },
+]);
+const destaques = t<[string, string, string, string][]>([
+  ['Avaliação técnica da IBM', '1º lugar', 'Hackathon PMI-DF 2026, 20 equipes', '#competicoes'],
+  ['Artigos de deep learning', '2', 'PyTorch, bootstrap e validação cruzada por grupos', '#pesquisa'],
+  ['LLM local integrado a uma ferramenta do MCTI', 'qwen3:14b', 'via Ollama', '#experiencia'],
+  ['Alunos atendidos', '~200', 'como monitor de graduação na UnB', '#programacao'],
+], [
+  ['IBM technical evaluation', '1st place', 'PMI-DF Hackathon 2026, 20 teams', '#competicoes'],
+  ['Deep learning papers', '2', 'PyTorch, bootstrap and grouped cross-validation', '#pesquisa'],
+  ['Local LLM integrated into an MCTI tool', 'qwen3:14b', 'via Ollama', '#experiencia'],
+  ['Students supported', '~200', 'as an undergraduate teaching assistant at UnB', '#programacao'],
+]);
+---
+<Base inicio lang={lang} titulo={t('Eduardo Jesus Dal Pizzol · AI Engineering: Machine Learning, NLP e LLMs', 'Eduardo Jesus Dal Pizzol · AI Engineering: Machine Learning, NLP and LLMs')}
+  descricao={t('Estudante de Engenharia de Software na UnB. Hackathons de IA, artigos de deep learning com PyTorch e LLM local integrado a uma ferramenta do MCTI.', 'Software Engineering student at UnB, Brazil. AI hackathons, deep learning papers with PyTorch and a local LLM integrated into a government tool.')}>
+  <nav class="voo" aria-label={t('Avançar no voo', 'Move along the flight')} data-paradas={JSON.stringify(paradas.map((p) => [p.id, rotulos[p.id]]))}>
+    <div class="trilha" aria-hidden="true"><svg class="aviao" viewBox="0 0 24 24" focusable="false"><path d="M12 23 10.4 14 1 11V8.6l9.6.6L11 4 8.4 2V.8L12 1.4l3.6-.6V2L13 4l.4 5.2 9.6-.6V11l-9.4 3Z"/></svg></div>
+    <a class="anterior" href="#topo"><span aria-hidden="true">←</span><span class="acao-nome">{t('Anterior', 'Previous')}</span></a>
+    <p><strong>{t('Início', 'Home')}</strong> <span>{t('Role a página ou use as setas', 'Scroll or use the arrow keys')}</span></p>
+    <a class="proximo" href="#destaques"><span class="acao-nome">{t('Próximo', 'Next')}<b>: {t('Destaques', 'Highlights')}</b></span><span aria-hidden="true">→</span></a>
+  </nav>
+
+  <main id="conteudo">
+    <Cena parada="eixo" id="topo" titulo="nome" livre eager>
+      <div class="heroi" id="p-eixo">
+        <h1 id="nome"><span class="linha"><span>Eduardo Jesus</span></span> <span class="linha"><span>Dal Pizzol</span></span></h1>
+        <a class="role" href="#destaques">{t('Role a página para voar', 'Scroll to fly')}<span aria-hidden="true">↓</span></a>
+        <div class="heroi-pe">
+          <div>
+            <p class="papel">{t('Estudante de Engenharia de Software · AI Engineering: Machine Learning, NLP e LLMs', 'Software Engineering student · AI Engineering: Machine Learning, NLP and LLMs')}</p>
+            <p class="lede">{t('Estudante do 4º semestre de Engenharia de Software na UnB (FCTE), em Brasília. Construo sistemas de IA de ponta a ponta: preparo os dados, treino modelos de deep learning e coloco LLMs locais em produção no governo. Meço e documento o que funciona e o que ainda não funciona.', 'Fourth-semester Software Engineering student at the University of Brasília (UnB), Brazil. I build AI systems end to end: I prepare the data, train deep learning models and put local LLMs into production in government. I measure and document what works and what doesn\'t yet.')}</p>
+          </div>
+          <div class="heroi-acoes">
+          <ul class="atalhos" aria-label={t('Ir direto para', 'Go straight to')}>
+            <li><a class="botao" href="#destaques">{t('Destaques', 'Highlights')}</a></li>
+            <li><a class="botao" href="#experiencia">{t('Estágios', 'Internships')}</a></li>
+            <li><a class="botao" href="#competicoes">Hackathons</a></li>
+          </ul>
+          <ul class="acoes">
+            <li><a href={curriculo(lang)}>{t('Currículo (PDF)', 'Résumé (PDF)')}</a></li>
+            <li><a href="https://github.com/Edupizzol">GitHub</a></li>
+            <li><a href="https://www.linkedin.com/in/eduardo-jesus-dal-pizzol-343785380/">LinkedIn</a></li>
+            <li><a href="mailto:edupizzol16@gmail.com">{t('E-mail', 'Email')}</a></li>
+            <li><a href="https://codeforces.com/profile/EduPizzol">Codeforces</a></li>
+          </ul>
+          </div>
+        </div>
+      </div>
+    </Cena>
+
+    <Cena parada="esplanada" id="destaques" titulo="t-destaques" semente={1}>
+      <h2 id="t-destaques" class="titulo">{t('Destaques', 'Highlights')}</h2>
+      <table class="spec" role="table">
+        <thead role="rowgroup"><tr role="row">{t(['Parâmetro', 'Valor', 'Condição'], ['Parameter', 'Value', 'Condition']).map((c) => <th scope="col" role="columnheader">{c}</th>)}</tr></thead>
+        <tbody role="rowgroup">
+          {destaques.map(([nome, valor, cond, href]) => <tr role="row"><th scope="row" role="rowheader"><a href={href}>{nome}</a></th><td role="cell" class="val">{valor}</td><td role="cell" class="cond">{cond}</td></tr>)}
+        </tbody>
+      </table>
+    </Cena>
+
+    <section id="experiencia" aria-labelledby="t-experiencia">
+      <Cena as="div" parada="estagios" livre>
+        <div class="mirante" id="p-estagios">
+          <h2 id="t-experiencia">{t('Dois estágios', 'Two internships')}</h2>
+          <p>{t('No Ministério da Ciência, Tecnologia e Inovação, em 2026, e no Instituto Eldorado, a partir de janeiro de 2027.', 'At Brazil\'s Ministry of Science, Technology and Innovation, in 2026, and at the Eldorado Institute, from January 2027.')}</p>
+        </div>
+      </Cena>
+      <Cena as="div" parada="ministerio" semente={2}>
+        <h3 class="titulo">{t('Estagiário em Desenvolvimento de Software', 'Software Development Intern')}</h3>
+        <p class="org">{t('Ministério da Ciência, Tecnologia e Inovação (MCTI) · Brasília/DF', 'Ministry of Science, Technology and Innovation (MCTI) · Brasília, Brazil')}</p>
+        <p class="quando">{t('Ago/2026 – Dez/2026', 'Aug 2026 – Dec 2026')}</p>
+        <p>{mcti[lang].resumo}</p>
+        <ul class="stack" aria-label="Stack"><li>Python</li><li>NLP</li><li>Ollama (qwen3:14b)</li><li>SQLite</li><li>PyMuPDF</li><li>OCR</li></ul>
+        <ul class="links"><li class="principal"><a href={url(lang, 'mcti')}>{t('Ver detalhes', 'See details')}<span class="so-leitor">{t(' do MCTI', ' of MCTI')}</span></a></li></ul>
+        <p class="rodape-placa">{t('Código interno, não público', 'Internal code, not public')}</p>
+      </Cena>
+      <Cena as="div" parada="obra" semente={4}>
+        <h3 class="titulo">{t('Estagiário em Engenharia de Software', 'Software Engineering Intern')}</h3>
+        <p class="org">{t('Instituto de Pesquisas Eldorado', 'Eldorado Research Institute')}</p>
+        <p class="quando">{t('A partir de jan/2027', 'From Jan 2027')}</p>
+        <p>{t('Vou atuar no desenvolvimento de software, em protótipos de telas e em garantia de qualidade.', 'I will work on software development, screen prototypes and quality assurance.')}</p>
+      </Cena>
+    </section>
+
+    <section id="competicoes" aria-labelledby="t-hackathons">
+      <Cena as="div" parada="mirante" livre>
+        <div class="mirante" id="p-mirante">
+          <h2 id="t-hackathons">{t('Sete hackathons em quatro meses', 'Seven hackathons in four months')}</h2>
+          <p>{t('De setembro a dezembro de 2026. Cada monumento adiante é um projeto.', 'September to December 2026. Each monument ahead is a project.')}</p>
+        </div>
+      </Cena>
+      {hackathons.map((h, i) => (
+        <Cena as="article" parada={h.parada} id={h.slug} titulo={`t-${h.slug}`} semente={i + 5} noite={h.parada === 'darkfactory'}>
+          <h3 id={`t-${h.slug}`} class="titulo">{h.projeto}</h3>
+          <p class="org">{h.evento}</p>
+          <p class="quando">{h.data} · {h.time}{h.papel && <> · {h.papel}</>}</p>
+          {h.selo && <p class="selo">{h.selo}</p>}
+          <p>{h.resumo}</p>
+          <dl class="medida"><dt>{h.destaque[0]}</dt><dd><strong>{h.destaque[1]}</strong> <span>{h.destaque[2]}</span></dd></dl>
+          <ul class="stack" aria-label="Stack">{h.stack.map((s) => <li>{s}</li>)}</ul>
+          <ul class="links">
+            <li class="principal"><a href={url(lang, h.slug)}>{t('Ver detalhes', 'See details')}<span class="so-leitor">{t(' de ', ' of ')}{h.projeto}</span></a></li>
+            {h.links.map((l) => <li><a href={l.href}>{l.texto}</a></li>)}
+          </ul>
+          {(h.situacao || h.etiqueta) && <p class="rodape-placa">{[h.situacao, h.etiqueta].filter(Boolean).join(' · ')}</p>}
+        </Cena>
+      ))}
+    </section>
+
+    <Cena parada="pesquisa" id="pesquisa" titulo="t-pesquisa" semente={12} noite>
+      <h2 id="t-pesquisa" class="titulo">{t('Pesquisa e artigos', 'Research and papers')}</h2>
+      <p class="org">{t('Artigos científicos na área de machine learning', 'Machine learning papers')}</p>
+      <p class="quando">{t('Inteligência Artificial II (UnB, 2026) · formato IEEE · com Matheus Lemes Amaral', 'Artificial Intelligence II (UnB, 2026) · IEEE format · with Matheus Lemes Amaral')}</p>
+      <h3><a href="https://github.com/Edupizzol/Papers/blob/main/2026-lesoes-dentarias-resnet-efficientnet.pdf">{t('Lesões dentárias em radiografias panorâmicas', 'Dental lesions in panoramic radiographs')}</a></h3>
+      <p>{t('Compara ResNet50 e EfficientNet-B0, com transfer learning, na classificação de cárie, cárie profunda e lesão periapical em radiografias panorâmicas do conjunto público DENTEX.', 'Compares ResNet50 and EfficientNet-B0, with transfer learning, for classifying caries, deep caries and periapical lesions in panoramic radiographs from the public DENTEX dataset.')}</p>
+      <h3><a href="https://github.com/Edupizzol/Papers/blob/main/2026-tumor-cerebral-rm-validacao-por-grupos.pdf">{t('Tumores cerebrais em ressonância magnética', 'Brain tumors in MRI')}</a></h3>
+      <p>{t('Detecção de tumores cerebrais em imagens de ressonância magnética por transfer learning, com remoção de duplicatas e validação cruzada por grupos.', 'Brain tumor detection in MRI images with transfer learning, duplicate removal and grouped cross-validation.')}</p>
+      <ul class="links"><li class="principal"><a href={url(lang, 'artigos')}>{t('Ver detalhes', 'See details')}<span class="so-leitor">{t(' dos artigos', ' of the papers')}</span></a></li><li><a href="https://github.com/Edupizzol/odonto-cnn">{t('Código (odonto-cnn)', 'Code (odonto-cnn)')}</a></li><li><a href="https://github.com/Edupizzol/Papers">{t('Todos os artigos', 'All papers')}</a></li></ul>
+      <p class="rodape-placa">{t('Em andamento: LoRA e TF-IDF em reviews de e-commerce em português. A preparação dos dados está pronta.', 'In progress: LoRA and TF-IDF on Portuguese e-commerce reviews. Data preparation is done.')}</p>
+    </Cena>
+
+    <Cena parada="engenharia" id="engenharia" titulo="t-engenharia" semente={13} noite larga>
+      <h2 id="t-engenharia" class="titulo">{t('Engenharia de software', 'Software engineering')}</h2>
+      <ul class="obras">
+        {engenharia.map((e) => (
+          <li><h3>{e.nome}</h3><p class="quando">{e.org}</p><p>{e.texto}</p><ul class="links"><li><a href={e.link[1]}>{e.link[0]}<span class="so-leitor">: {e.nome}</span></a></li></ul></li>
+        ))}
+      </ul>
+    </Cena>
+
+    <Cena parada="programacao" id="programacao" titulo="t-programacao" semente={14} noite>
+      <h2 id="t-programacao" class="titulo">{t('Programação competitiva', 'Competitive programming')}</h2>
+      <p>{t('Treino algoritmos e estruturas de dados (guloso, busca binária, two pointers, grafos) com problemas do Codeforces e do CSES, e fui monitor de APC (2025.2), Estruturas de Dados e Álgebra Linear (2026.1), com ~200 alunos atendidos.', 'I practice algorithms and data structures (greedy, binary search, two pointers, graphs) with Codeforces and CSES problems, and was a teaching assistant for Introductory Programming (2025.2), Data Structures and Linear Algebra (2026.1), supporting ~200 students.')}</p>
+      <ul class="links"><li><a href="https://codeforces.com/profile/EduPizzol">{t('Perfil no Codeforces (EduPizzol)', 'Codeforces profile (EduPizzol)')}</a></li><li><a href="https://github.com/Edupizzol/Competitive_Programming">{t('Repositório de soluções', 'Solutions repository')}</a></li></ul>
+    </Cena>
+
+    <Cena parada="contato" id="contato" titulo="t-contato" semente={15} noite>
+      <h2 id="t-contato" class="titulo">{t('Contato', 'Contact')}</h2>
+      <dl class="contatos">
+        <dt>{t('E-mail', 'Email')}</dt><dd><a href="mailto:edupizzol16@gmail.com">edupizzol16@gmail.com</a></dd>
+        <dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/eduardo-jesus-dal-pizzol-343785380/">eduardo-jesus-dal-pizzol</a></dd>
+        <dt>GitHub</dt><dd><a href="https://github.com/Edupizzol">Edupizzol</a></dd>
+      </dl>
+      <p><a class="botao" href={curriculo(lang)}>{t('Currículo (PDF)', 'Résumé (PDF)')}</a></p>
+      <p class="rodape-placa">© 2026 Eduardo Jesus Dal Pizzol</p>
+    </Cena>
+  </main>
+</Base>

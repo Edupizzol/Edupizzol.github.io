@@ -1,0 +1,26 @@
+---
+// Faixa de azulejos: cada semente gera uma composição diferente do mesmo módulo.
+interface Props { semente: number; colunas?: number; linhas?: number }
+const { semente, colunas = 14, linhas = 1 } = Astro.props;
+let s = semente * 7919 + 13;
+const sorteio = () => ((s = (s * 48271) % 2147483647), s / 2147483647);
+const tipo = semente % 3;
+const pecas = Array.from({ length: colunas * linhas }, (_, i) => ({
+  x: i % colunas, y: Math.floor(i / colunas), giro: Math.floor(sorteio() * 4) * 90, vazio: sorteio() < 0.12,
+}));
+const formas = [
+  'M0 0H12A12 12 0 0 1 0 12ZM24 24H12A12 12 0 0 1 24 12Z',
+  'M0 0H24A24 24 0 0 1 0 24Z',
+  'M12 12V0A12 12 0 0 0 0 12ZM12 0H24V12ZM0 12V24H12ZM24 24H12A12 12 0 0 1 24 12Z',
+];
+---
+<svg class="azulejos" viewBox={`0 0 ${colunas * 24} ${linhas * 24}`} aria-hidden="true" focusable="false">
+  {pecas.map((p) => (
+    <g transform={`translate(${p.x * 24} ${p.y * 24})`}>
+      <g class="peca">
+        <rect class="fundo" width="24.2" height="24.2" />
+        {!p.vazio && <path d={formas[tipo]} transform={`rotate(${p.giro} 12 12)`} />}
+      </g>
+    </g>
+  ))}
+</svg>
