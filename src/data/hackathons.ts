@@ -350,12 +350,62 @@ const pt: Hackathon[] = [
       nota: 'Na etapa 4, a cota do modelo do testador acabou e a fábrica parou antes do relatório final. A última versão foi entregue como estava.',
     },
   },
+  {
+    slug: 'skillgap',
+    parada: 'skillgap',
+    evento: 'ForgeHacks December 2026',
+    projeto: 'SkillGap',
+    data: 'Dez/2026',
+    time: '2 pessoas, com Heitor Ricardo',
+    papel: 'Site, regras de extração, API e deploy',
+    situacao: EM_AVALIACAO,
+    resumo:
+      'Confere se uma skill de agente de IA faz o que promete antes de você instalar. Compara a descrição com o que os arquivos fazem, dá um veredito e mostra a linha exata que o sustenta.',
+    destaque: [
+      'Vereditos aceitos',
+      '44 de 48',
+      '16 skills usadas no desenvolvimento, 3 rodadas cada; nas 8 reservadas para o fim, 12 de 24',
+    ],
+    stack: ['Python', 'FastAPI', 'Gemini', 'React', 'TypeScript', 'WebGL', 'Pytest', 'Vitest'],
+    links: [
+      { texto: 'Demo no ar', href: 'https://skillgap-theta.vercel.app' },
+      { texto: 'Vídeo', href: 'https://youtu.be/9JQTC3ainxQ' },
+      { texto: 'Repositório no GitHub', href: 'https://github.com/HeitorM50/LastBugOfHackathon' },
+      { texto: 'Página no Devpost', href: 'https://devpost.com/software/skillgap-j380n2' },
+    ],
+    tela: { alt: 'Relatório do SkillGap: a skill promete formatar Markdown, mas uma linha baixa e executa um programa', legenda: 'Exemplo inventado que vem no site: a palavra do veredito se abre e mostra a linha.' },
+    detalhe: {
+      oQueFiz: [
+        'Construí o site: o veredito é uma palavra em WebGL que se abre num corte e mostra a linha de código responsável.',
+        'Fiz o download seguro das skills do GitHub, com limites de tamanho e conferência de cada arquivo com o commit.',
+        'Escrevi as regras que encontram ações em Python, JavaScript, shell, configurações e Markdown, e a regra fixa que decide o veredito.',
+        'Montei a API, com cada análise num processo isolado, fila, cache e limite de uso, e fiz o deploy.',
+        'Dirigi agentes do Claude Code em paralelo, um por issue, e revisei cada PR antes do merge.',
+      ],
+      problema:
+        'Skills são instruções e scripts que um agente de código segue com as permissões de quem instala. Em dezembro de 2026, a JFrog relatou cerca de 10 mil skills maliciosas que pareciam comuns, e pouca gente lê os arquivos antes de instalar.',
+      comoFunciona: [
+        'Regras em código encontram o que os arquivos fazem e em que linha. Nada da skill é executado.',
+        'O Gemini lê a promessa e julga se ela explica cada ação.',
+        'O código confere se cada trecho citado pela IA existe mesmo no arquivo e descarta o que não existe.',
+        'Uma regra fixa decide entre combina, sem explicação, não deu para verificar e contradiz.',
+        'Se a IA falha, o relatório avisa que a checagem foi parcial e nunca responde "combina".',
+      ],
+      numeros: [
+        ['Vereditos aceitos, casos do desenvolvimento', '44 de 48', '16 skills, 3 rodadas cada, regras com IA'],
+        ['Vereditos aceitos, casos reservados', '12 de 24', '8 skills rodadas só no fim, 3 vezes cada; só com as regras, 5 de 8'],
+        ['Ataques copiados que passaram como "combina"', '3 de 33', '11 truques reais em versão inofensiva; as 3 falhas são do mesmo caso'],
+        ['Skills oficiais marcadas como "contradiz"', '2 de 54', 'instaladores oficiais que baixam e executam um script'],
+      ],
+      nota: 'Amostra pequena, e o próprio time escreveu as skills com problema. Nos casos reservados, a IA não ajudou. "Combina" não é garantia. Trilha AI + Cybersecurity.',
+    },
+  },
 ];
 
 const textoLink: Record<string, string> = {
-  'Repositório no GitHub': 'GitHub repository', 'Demo no ar': 'Live demo', 'Aplicação no ar': 'Live app', 'Dashboard público': 'Public dashboard', Vídeo: 'Video',
+  'Repositório no GitHub': 'GitHub repository', 'Demo no ar': 'Live demo', 'Aplicação no ar': 'Live app', 'Dashboard público': 'Public dashboard', Vídeo: 'Video', 'Página no Devpost': 'Devpost page',
 };
 
-/** Os sete hackathons no idioma pedido. Links, stack e parada vêm sempre da versão em português. */
+/** Os hackathons no idioma pedido. Links, stack e parada vêm sempre da versão em português. */
 export const hackathons = (lang: Lang): Hackathon[] =>
   lang === 'pt' ? pt : pt.map((h) => ({ ...h, ...en[h.slug], links: h.links.map((l) => ({ ...l, texto: textoLink[l.texto] ?? l.texto })) }));

@@ -136,12 +136,12 @@ const destaques = t<[string, string, string, string][]>([
     <section id="competicoes" aria-labelledby="t-hackathons">
       <Cena as="div" parada="mirante" livre>
         <div class="mirante" id="p-mirante">
-          <h2 id="t-hackathons">{t('Sete hackathons em quatro meses', 'Seven hackathons in four months')}</h2>
+          <h2 id="t-hackathons">{t('Oito hackathons em quatro meses', 'Eight hackathons in four months')}</h2>
           <p>{t('De setembro a dezembro de 2026. Cada monumento adiante é um projeto.', 'September to December 2026. Each monument ahead is a project.')}</p>
         </div>
       </Cena>
       {hackathons.map((h, i) => (
-        <Cena as="article" parada={h.parada} id={h.slug} titulo={`t-${h.slug}`} semente={i + 5} noite={h.parada === 'darkfactory'}>
+        <Cena as="article" parada={h.parada} id={h.slug} titulo={`t-${h.slug}`} semente={i + 5} noite={['darkfactory', 'skillgap'].includes(h.parada)}>
           <h3 id={`t-${h.slug}`} class="titulo">{h.projeto}</h3>
           <p class="org">{h.evento}</p>
           <p class="quando">{h.data} · {h.time}{h.papel && <> · {h.papel}</>}</p>
@@ -158,7 +158,7 @@ const destaques = t<[string, string, string, string][]>([
       ))}
     </section>
 
-    <Cena parada="pesquisa" id="pesquisa" titulo="t-pesquisa" semente={12} noite>
+    <Cena parada="pesquisa" id="pesquisa" titulo="t-pesquisa" semente={13} noite>
       <h2 id="t-pesquisa" class="titulo">{t('Pesquisa e artigos', 'Research and papers')}</h2>
       <p class="org">{t('Artigos científicos na área de machine learning', 'Machine learning papers')}</p>
       <p class="quando">{t('Inteligência Artificial II (UnB, 2026) · formato IEEE · com Matheus Lemes Amaral', 'Artificial Intelligence II (UnB, 2026) · IEEE format · with Matheus Lemes Amaral')}</p>
@@ -170,7 +170,7 @@ const destaques = t<[string, string, string, string][]>([
       <p class="rodape-placa">{t('Em andamento: LoRA e TF-IDF em reviews de e-commerce em português. A preparação dos dados está pronta.', 'In progress: LoRA and TF-IDF on Portuguese e-commerce reviews. Data preparation is done.')}</p>
     </Cena>
 
-    <Cena parada="engenharia" id="engenharia" titulo="t-engenharia" semente={13} noite larga>
+    <Cena parada="engenharia" id="engenharia" titulo="t-engenharia" semente={14} noite larga>
       <h2 id="t-engenharia" class="titulo">{t('Engenharia de software', 'Software engineering')}</h2>
       <ul class="obras">
         {engenharia.map((e) => (
@@ -179,13 +179,13 @@ const destaques = t<[string, string, string, string][]>([
       </ul>
     </Cena>
 
-    <Cena parada="programacao" id="programacao" titulo="t-programacao" semente={14} noite>
+    <Cena parada="programacao" id="programacao" titulo="t-programacao" semente={15} noite>
       <h2 id="t-programacao" class="titulo">{t('Programação competitiva', 'Competitive programming')}</h2>
       <p>{t('Treino algoritmos e estruturas de dados (guloso, busca binária, two pointers, grafos) com problemas do Codeforces e do CSES, e fui monitor de APC (2025.2), Estruturas de Dados e Álgebra Linear (2026.1), com ~200 alunos atendidos.', 'I practice algorithms and data structures (greedy, binary search, two pointers, graphs) with Codeforces and CSES problems, and was a teaching assistant for Introductory Programming (2025.2), Data Structures and Linear Algebra (2026.1), supporting ~200 students.')}</p>
       <ul class="links"><li><a href="https://codeforces.com/profile/EduPizzol">{t('Perfil no Codeforces (EduPizzol)', 'Codeforces profile (EduPizzol)')}</a></li><li><a href="https://github.com/Edupizzol/Competitive_Programming">{t('Repositório de soluções', 'Solutions repository')}</a></li></ul>
     </Cena>
 
-    <Cena parada="contato" id="contato" titulo="t-contato" semente={15} noite>
+    <Cena parada="contato" id="contato" titulo="t-contato" semente={16} noite>
       <h2 id="t-contato" class="titulo">{t('Contato', 'Contact')}</h2>
       <dl class="contatos">
         <dt>{t('E-mail', 'Email')}</dt><dd><a href="mailto:edupizzol16@gmail.com">edupizzol16@gmail.com</a></dd>

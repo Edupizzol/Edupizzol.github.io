@@ -30,6 +30,7 @@ export const paradas: Parada[] = [
   { id: 'spendproof', alvo: [66, 36, -612], dist: 128, az: -22, el: -8, lado: 1, hora: 0.68, giro: 14 },
   { id: 'counterspec', alvo: [-66, 27, -716], dist: 92, az: 22, el: -6, lado: -1, hora: 0.77, giro: -16 },
   { id: 'darkfactory', alvo: [66, 4, -816], dist: 84, az: -30, el: 24, lado: 1, hora: 0.86, giro: 16 },
+  { id: 'skillgap', alvo: [-66, 11, -866], dist: 84, az: 24, el: 5, lado: -1, hora: 0.885, giro: -14 },
   { id: 'pesquisa', alvo: [-10, 7, -985], dist: 96, az: 26, el: 12, lado: -1, hora: 0.91, giro: -10 },
   { id: 'engenharia', alvo: [0, 6, -985], dist: 170, az: -24, el: 30, lado: 0, hora: 0.95, giro: 16 },
   { id: 'programacao', alvo: [0, 8, -1240], dist: 210, az: -34, el: 15, lado: 1, hora: 0.97, giro: 10 },

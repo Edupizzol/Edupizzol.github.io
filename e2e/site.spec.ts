@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const slugs = ['mcti', 'pmi-krilltech', 'civicwater-sentinel', 'humanobill', 'lina-responde', 'spendproof', 'counterspec', 'dark-factory'];
+const slugs = ['mcti', 'pmi-krilltech', 'civicwater-sentinel', 'humanobill', 'lina-responde', 'spendproof', 'counterspec', 'dark-factory', 'skillgap'];
 const paginas = ['/', '/en/', '/404.html', ...[...slugs, 'artigos'].map((s) => `/projetos/${s}.html`), ...[...slugs, 'papers'].map((s) => `/en/projects/${s}.html`)];
 const voando = async (p: Page) => { await p.waitForFunction(() => (window as any).__voo?.trechos.length, null, { timeout: 20000 }); };
 const lado = (p: Page) => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -30,7 +30,7 @@ for (const url of paginas) {
 
 test('sem JavaScript todo o conteúdo aparece, com as imagens do voo', async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false }); const p = await ctx.newPage(); await p.goto('/');
-  for (const t of ['Eduardo Jesus', 'Instituto de Pesquisas Eldorado', 'HumanoBill', 'Lina Responde', 'SpendProof', 'CounterSpec', 'ChatBoys', 'CivicWater Sentinel', 'Inteligência de Crédito']) await expect(p.locator('main').getByText(t).first()).toBeVisible();
+  for (const t of ['Eduardo Jesus', 'Instituto de Pesquisas Eldorado', 'HumanoBill', 'Lina Responde', 'SpendProof', 'CounterSpec', 'ChatBoys', 'SkillGap', 'CivicWater Sentinel', 'Inteligência de Crédito']) await expect(p.locator('main').getByText(t).first()).toBeVisible();
   await expect(p.locator('.quadro img').first()).toBeVisible();
   await ctx.close();
 });
