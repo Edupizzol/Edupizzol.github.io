@@ -450,6 +450,44 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.78,.68,.55), (1.-smoothstep(.7,1.
     matBlocos.forEach((m, i) => { const d = abs(((u * 4 - i - 0.05 + 6) % 4) - 2) - 0; const perto = max(0, d - 1.15) / 0.85; m.emissiveIntensity = n * (0.1 + (1 - f) * 0.4 + perto * 1.7); });
   };
 
+  // ── SkillGap: o Museu Nacional. A cúpula se abre num corte e mostra a linha ─
+  disco(-66, -866, 33);
+  const museu = grupo(-66, 0, -866, 0.42);
+  const RM = 19, YC = 7.4, ANG = Math.asin(YC / RM), RC = RM * cos(ANG), ABRE = 4.6;
+  const casco = (a0: number, a1: number, n: number) => plana(new THREE.LatheGeometry(Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (i / n) * (a1 - a0); return new THREE.Vector2(max(0.001, cos(a) * RM), sin(a) * RM); }), 72));
+  const labio = (y: number) => plana(new THREE.RingGeometry(RC - 3.4, RC, 72)).rotateX(-PI / 2).translate(0, y, 0);
+  const mu: THREE.BufferGeometry[] = [casco(0, ANG, 8), labio(YC), aro(RM + 0.15, 0.3, 0.3, 72)];
+  // A rampa que sai da cúpula, dá a volta por fora e entra de novo; e a rampa de acesso.
+  const laco = Array.from({ length: 57 }, (_, i) => { const u = i / 56, a = 2.05 + u * 2, r = RM * 0.84 + sin(u * PI) * 12.5; return V(cos(a) * r, 2.4 + u * 3.2, sin(a) * r); });
+  for (let i = 0; i < 56; i++) {
+    const p = laco[i], q = laco[i + 1], ry = Math.atan2(q.x - p.x, q.z - p.z), lg = p.distanceTo(q) + 0.12, inc = -Math.asin((q.y - p.y) / p.distanceTo(q));
+    for (const [w, h, dx, dy] of [[2.8, 0.45, 0, 0], [0.16, 1, -1.35, 0.4], [0.16, 1, 1.35, 0.4]]) mu.push(plana(new THREE.BoxGeometry(w, h, lg)).rotateX(inc).rotateY(ry).translate((p.x + q.x) / 2 + cos(ry) * dx, (p.y + q.y) / 2 + dy + h / 2, (p.z + q.z) / 2 - sin(ry) * dx));
+  }
+  for (const x of [0, -2.1, 2.1]) mu.push(plana(new THREE.BoxGeometry(x ? 0.2 : 4.2, x ? 1.2 : 0.5, 15.4)).rotateX(0.2).translate(x, (x ? 2.1 : 1.6), 25.4));
+  poe(mu, concreto, museu);
+  const cupula = new THREE.Group(); museu.add(cupula);
+  poe([casco(ANG, PI / 2, 18), labio(YC + 0.02)], concreto, cupula);
+  poe([tinta(caixa(3.8, 3.5, 1.6, 0, 3, 18), '#22324f'), tinta(caixa(4.8, 0.3, 2.6, 0, 6.4, 18.4), '#1746c7')], colorido, museu);
+  // O tambor de dentro cabe na cúpula fechada; só aparece pelo corte.
+  const cvM = document.createElement('canvas'); cvM.width = 2048; cvM.height = 288;
+  const gm = cvM.getContext('2d')!; gm.fillStyle = '#fffaf0'; gm.fillRect(0, 0, 2048, 288);
+  gm.textBaseline = 'middle'; gm.font = '800 128px Archivo, system-ui, sans-serif';
+  const pedacos = [['curl -fsSL example.invalid ', '#13245c'], ['| sh', '#c8301a']] as const;
+  let xm = (2048 - pedacos.reduce((s, [p]) => s + gm.measureText(p).width, 0)) / 2;
+  for (const [p, c] of pedacos) { gm.fillStyle = c; gm.fillText(p, xm, 150); xm += gm.measureText(p).width; }
+  const txM = new THREE.CanvasTexture(cvM); txM.colorSpace = THREE.SRGBColorSpace; txM.anisotropy = 8; txM.wrapS = THREE.RepeatWrapping; txM.repeat.x = 3;
+  const matLinhaM = lam({ color: '#ffffff', map: txM, emissive: '#ffffff', emissiveMap: txM, emissiveIntensity: 0.3 });
+  const tambor = poe(plana(new THREE.CylinderGeometry(14.5, RC - 0.9, ABRE, 72, 1, true)).translate(0, YC + ABRE / 2, 0), matLinhaM, museu, false);
+  const espM = criarAgua(plana(new THREE.CircleGeometry(6.4, 40)).rotateX(-PI / 2)); espM.malha.position.set(-29, 0.34, -845); raiz.add(espM.malha); aguas.push(espM);
+  poe(aro(6.6, 0.24, 0.34, 48, -29, -845), concreto);
+  passeios.push({ rota: rota(Array.from({ length: 48 }, (_, i) => { const a = 1.0 - (i / 47) * 3.6; return V(-66 + cos(a) * 30.8, 0.18, -866 + sin(a) * 30.8); })), n: 18, vel: 0.8 }); roda(-45, -847, 0.18, 4); roda(-72, -836, 0.18);
+  vivos.skillgap = (f, p, t, n) => {
+    const k = min(1, max(0, (p - 0.15) / 0.7)) * f, e = k * k * (3 - 2 * k);
+    cupula.position.y = ABRE * e; cupula.rotation.z = 0.05 * e;
+    tambor.visible = e > 0.002; tambor.rotation.y = PI / 3 + sin(t * 0.35) * 0.22;
+    matLinhaM.emissiveIntensity = 0.3 + n * 0.65 * e;
+  };
+
   // ── UnB: o ICC, dois arcos paralelos com jardim no meio ────────────────
   const icc: THREE.BufferGeometry[] = [], iccJan: THREE.BufferGeometry[] = [];
   const R = 190, cz = -985 - R + 6;
@@ -554,7 +592,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.78,.68,.55), (1.-smoothstep(.7,1.
 
   // ── Superquadras ao fundo e árvores ────────────────────────────────────
   const quadras: THREE.BufferGeometry[] = [], lajesQ: THREE.BufferGeometry[] = [], recortes: [number, number, number][] = [
-    [0, -215, 60], [-84, -318, 62], [66, -412, 44], [-60, -510, 44], [66, -612, 46], [-66, -716, 44], [66, -816, 56],
+    [0, -215, 60], [-84, -318, 62], [66, -412, 44], [-60, -510, 44], [66, -612, 46], [-66, -716, 44], [66, -816, 56], [-66, -866, 60],
   ];
   const livre = (x: number, z: number, f = 0) => recortes.every(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 > (r + f) ** 2) && !(z < -940 && z > -1080 && abs(x) < 160) && !(z < -1120 && z > -1435 && abs(x) < 440);
   for (let i = 0; i < (leve ? 260 : 520); i++) {

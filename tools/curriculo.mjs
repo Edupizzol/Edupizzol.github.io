@@ -9,7 +9,7 @@ const pt = {
   arquivo: 'curriculo', lang: 'pt-BR', titulo: 'Currículo — Eduardo Jesus Dal Pizzol',
   papel: 'Estudante de Engenharia de Software | AI Engineering: Machine Learning, NLP e LLMs', cidade: 'Brasília – DF',
   secoes: [
-    ['Resumo', `<p>Estudante de Engenharia de Software na UnB (4º semestre), focado em AI Engineering. Fiquei em 1º lugar na avaliação técnica da IBM no Hackathon PMI-DF 2026, participei de sete hackathons entre setembro e dezembro de 2026 e sou coautor de dois artigos de deep learning. No MCTI, integrei NLP e um LLM local à análise de relatórios de P&D. Em janeiro de 2027 começo no Instituto Eldorado.</p>`],
+    ['Resumo', `<p>Estudante de Engenharia de Software na UnB (4º semestre), focado em AI Engineering. Fiquei em 1º lugar na avaliação técnica da IBM no Hackathon PMI-DF 2026, participei de oito hackathons entre setembro e dezembro de 2026 e sou coautor de dois artigos de deep learning. No MCTI, integrei NLP e um LLM local à análise de relatórios de P&D. Em janeiro de 2027 começo no Instituto Eldorado.</p>`],
     ['Experiência',
       item('Instituto de Pesquisas Eldorado', 'A partir de jan/2027', 'Estagiário em Engenharia de Software', ['Vou atuar no desenvolvimento de software, em protótipos de telas e em garantia de qualidade.']) +
       item('Ministério da Ciência, Tecnologia e Inovação (MCTI) — Brasília, DF', 'Ago/2026 – Dez/2026', 'Estagiário em Desenvolvimento de Software · Coordenação do PADIS (CGSM)', [
@@ -33,6 +33,7 @@ const pt = {
       ]) +
       item('Também entregues, em avaliação pelo júri', 'Nov – Dez/2026', `${a('edupizzol.github.io/#competicoes', 'Detalhes no portfólio')}`, [
         '<b>SpendProof</b> (Agent Stack 48): servidor MCP que dá a agentes dados oficiais de gasto público, com recibo conferível por número.',
+        '<b>SkillGap</b> (ForgeHacks): site, regras de extração e API que conferem se uma skill de agente de IA faz o que promete.',
         '<b>ChatBoys</b> (Dark Factory): ambiente isolado e operação de 4 agentes de IA que constroem um serviço com só 4 mensagens humanas.',
         '<b>HumanoBill</b> (Hack Brasil): correção no motor de regras em Rust que aponta cobranças indevidas, e Docker Compose do projeto.',
       ])],
@@ -56,7 +57,7 @@ const en = {
   arquivo: 'resume', lang: 'en', titulo: 'Résumé — Eduardo Jesus Dal Pizzol',
   papel: 'Software Engineering Student | AI Engineering: Machine Learning, NLP and LLMs', cidade: 'Brasília, Brazil',
   secoes: [
-    ['Summary', `<p>Software Engineering student at the University of Brasília (UnB, 4th semester), focused on AI Engineering. Placed 1st in the IBM technical evaluation at the PMI-DF Hackathon 2026, took part in seven hackathons between September and December 2026 and co-authored two deep learning papers. At MCTI, integrated NLP and a local LLM into the analysis of R&D reports. Joining the Eldorado Institute in January 2027.</p>`],
+    ['Summary', `<p>Software Engineering student at the University of Brasília (UnB, 4th semester), focused on AI Engineering. Placed 1st in the IBM technical evaluation at the PMI-DF Hackathon 2026, took part in eight hackathons between September and December 2026 and co-authored two deep learning papers. At MCTI, integrated NLP and a local LLM into the analysis of R&D reports. Joining the Eldorado Institute in January 2027.</p>`],
     ['Experience',
       item('Eldorado Research Institute', 'From Jan 2027', 'Software Engineering Intern', ['Will work on software development, screen prototypes and quality assurance.']) +
       item('Ministry of Science, Technology and Innovation (MCTI) — Brasília, Brazil', 'Aug 2026 – Dec 2026', 'Software Development Intern · PADIS Coordination (CGSM)', [
@@ -80,6 +81,7 @@ const en = {
       ]) +
       item('Also submitted, under jury review', 'Nov – Dec 2026', `${a('edupizzol.github.io/en/#competicoes', 'Details in the portfolio')}`, [
         '<b>SpendProof</b> (Agent Stack 48): MCP server giving agents official public spending data, with a checkable receipt per number.',
+        '<b>SkillGap</b> (ForgeHacks): website, extraction rules and API that check if an AI agent skill does what it promises.',
         '<b>ChatBoys</b> (Dark Factory): isolated environment and operation of 4 AI agents that build a service with only 4 human messages.',
         '<b>HumanoBill</b> (Hack Brasil): fix in the Rust rules engine that flags improper charges, and the project\'s Docker Compose setup.',
       ])],
